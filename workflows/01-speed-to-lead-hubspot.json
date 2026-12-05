@@ -1,0 +1,481 @@
+{
+  "name": "Speed to Lead (Claude qualifies, HubSpot routes, reply in minutes)",
+  "versionId": "5f7f2151-44ed-4da0-b478-22fdd550acb9",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Speed to Lead (Claude + n8n + HubSpot)\nA lead fills the demo form. In under a minute the workflow reads their website, Claude qualifies them into tier A, B or C against your ICP, the next sales owner is picked by round robin, the contact is created or updated in **HubSpot** with the AI score and summary, a HubSpot task is created for the owner (due in 15 minutes for tier A), Slack pings the owner, and a personal reply goes to the lead with your booking link.\n\n**HubSpot setup:** a private app token with contacts and tasks scopes, plus 3 contact properties: ai_fit_score (number), ai_tier (single line text), ai_summary (multi line text).\n\nBuilt by Bhagyshree Dangle",
+        "width": 620,
+        "height": 340,
+        "color": 5
+      },
+      "id": "24a31df7-d8f4-4c1a-8d5f-1c4671302839",
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -400
+      ]
+    },
+    {
+      "parameters": {
+        "formTitle": "Book a demo",
+        "formDescription": "Tell us what you are trying to fix. A real person replies within minutes.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Full name",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Work email",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Job title"
+            },
+            {
+              "fieldLabel": "Company website",
+              "requiredField": true,
+              "placeholder": "acme.com"
+            },
+            {
+              "fieldLabel": "Team size",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "1 to 10"
+                  },
+                  {
+                    "option": "11 to 50"
+                  },
+                  {
+                    "option": "51 to 200"
+                  },
+                  {
+                    "option": "201 to 1000"
+                  },
+                  {
+                    "option": "1000+"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "What are you trying to fix",
+              "fieldType": "textarea"
+            }
+          ]
+        },
+        "responseMode": "onReceived",
+        "options": {
+          "path": "book-demo",
+          "respondWithOptions": {
+            "values": {
+              "formSubmittedText": "Thank you. Check your inbox, we will be in touch within minutes."
+            }
+          }
+        }
+      },
+      "id": "00debdfb-e517-47f8-abd3-935e31190bf1",
+      "name": "Lead form",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "f72dbacc-6f86-469c-9604-6cc8d12ed541"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "412f0759-8bc7-454b-b615-cd08c461691c",
+              "name": "your_company",
+              "type": "string",
+              "value": "Flowcraft AI"
+            },
+            {
+              "id": "f7a7c36d-bdd7-4ebe-9f2a-91e251d5e912",
+              "name": "offer",
+              "type": "string",
+              "value": "Done for you AI workflow automation for operations and revenue teams, live in 4 weeks."
+            },
+            {
+              "id": "1842c578-df79-4878-9d00-187344742bff",
+              "name": "icp",
+              "type": "string",
+              "value": "B2B companies with 50 to 1000 staff in the GCC, India or UK; buyers are COO, Head of Ops, RevOps or Sales leaders; pain is manual work, slow follow up or messy CRM data."
+            },
+            {
+              "id": "391ff0d6-3a1e-4261-a51c-07db06b8dc97",
+              "name": "calendar_link",
+              "type": "string",
+              "value": "https://cal.com/your-name/30min"
+            },
+            {
+              "id": "87e68b61-298f-4b71-94bf-ec1e482401b6",
+              "name": "owners_json",
+              "type": "string",
+              "value": "[{\"name\": \"Sara Khan\", \"email\": \"sara@yourcompany.com\", \"hubspot_owner_id\": \"12345678\"}, {\"name\": \"Omar Haddad\", \"email\": \"omar@yourcompany.com\", \"hubspot_owner_id\": \"23456789\"}]"
+            },
+            {
+              "id": "06438a17-1b36-4c94-90e8-703ccfb18645",
+              "name": "slack_channel",
+              "type": "string",
+              "value": "#new-leads"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "61261023-e616-4ec6-9889-7d85c99acdea",
+      "name": "Sales settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "={{ $json['Company website'].startsWith('http') ? $json['Company website'] : 'https://' + $json['Company website'] }}",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "id": "d5375245-ad71-4759-8092-43522fe2d631",
+      "name": "Read their website",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "function htmlToText(html) {\n  return String(html || '')\n    .replace(/<script[\\s\\S]*?<\\/script>/gi, ' ')\n    .replace(/<style[\\s\\S]*?<\\/style>/gi, ' ')\n    .replace(/<[^>]+>/g, ' ')\n    .replace(/&nbsp;|&amp;|&#\\d+;|&[a-z]+;/g, ' ')\n    .replace(/\\s+/g, ' ').trim();\n}\n\n// Assign the next sales owner in a fair round robin and clean the website text\nconst cfg = $('Sales settings').first().json;\nconst owners = JSON.parse(cfg.owners_json);\nconst memory = $getWorkflowStaticData('global');\nmemory.next = ((memory.next ?? -1) + 1) % owners.length;\nconst owner = owners[memory.next];\nconst site = htmlToText($input.first().json.data).slice(0, 5000);\nreturn [{ json: { ...cfg, owner_name: owner.name, owner_first_name: owner.name.split(' ')[0], owner_email: owner.email, owner_id: String(owner.hubspot_owner_id), website_text: site || 'Website could not be read.' } }];"
+      },
+      "id": "a9c54d02-ba62-4b3e-8218-616a02066e75",
+      "name": "Assign owner and clean site",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a senior SDR at {{ $json.your_company }}. A lead just filled our demo form. Qualify them and write the first reply.\n\nWhat we sell: {{ $json.offer }}\nIdeal customer: {{ $json.icp }}\n\nLead:\nName: {{ $json['Full name'] }} | Role: {{ $json['Job title'] }} | Email: {{ $json['Work email'] }}\nCompany website: {{ $json['Company website'] }} | Team size they selected: {{ $json['Team size'] }}\nWhat they said: {{ $json['What are you trying to fix'] }}\n\nText from their website:\n{{ $json.website_text }}\n\nTiers: A = strong fit and real pain, book a call now. B = decent fit, worth a reply with a useful resource and a soft call offer. C = poor fit, student, competitor or spam.\nFree email domains (gmail, yahoo, hotmail, outlook) lower the score unless the website proves a real business.\n\nReturn ONLY valid JSON with keys:\nfit_score (0 to 100), tier (A, B or C), persona, industry, company_summary (one sentence),\npain (one sentence in their words), why_tier (two sentences citing evidence),\nreply_subject (under 8 words),\nreply_body (under 110 words, plain text, mentions one specific thing from their website or message, signed by {{ $json.owner_first_name }}; for tier A include the booking link {{ $json.calendar_link }} on its own line; for tier B offer the link softly; for tier C write a short polite note),\ncall_opener (one sentence the rep says when they call)."
+      },
+      "id": "777fd586-bd41-4e9e-9e32-e8aafd8895fd",
+      "name": "Qualify with Claude",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-sonnet-4-5"
+        },
+        "options": {
+          "maxTokensToSample": 4000,
+          "temperature": 0.2
+        }
+      },
+      "id": "e4d5700a-11c3-4176-9289-0d93a6230bae",
+      "name": "Claude",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        880,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Claude is asked for JSON only. This keeps the workflow alive even if it adds extra words.\nfunction parseAI(raw) {\n  const s = String(raw || '');\n  const m = s.match(/\\{[\\s\\S]*\\}/);\n  try { return JSON.parse(m ? m[0] : s); }\n  catch (e) { return { parse_error: s.slice(0, 400) }; }\n}\n\nconst ai = parseAI($input.first().json.text);\nconst l = $('Assign owner and clean site').first().json;\nconst [first, ...rest] = String(l['Full name'] || '').trim().split(' ');\nconst tier = ['A', 'B', 'C'].includes(ai.tier) ? ai.tier : 'B';\nconst score = Number(ai.fit_score) || 0;\nconst summary = `${ai.company_summary || ''}\\nPain: ${ai.pain || ''}\\nWhy tier ${tier}: ${ai.why_tier || ''}\\nOpener: ${ai.call_opener || ''}`;\nreturn [{ json: {\n  email: l['Work email'], first, last: rest.join(' '), title: l['Job title'], website: l['Company website'],\n  tier, score, persona: ai.persona || '', industry: ai.industry || '', summary,\n  reply_subject: ai.reply_subject || 'Thanks for reaching out', reply_body: ai.reply_body || '',\n  call_opener: ai.call_opener || '', owner_name: l.owner_name, owner_email: l.owner_email, owner_id: l.owner_id,\n  slack_channel: l.slack_channel,\n  contact_body: { inputs: [{ idProperty: 'email', id: l['Work email'], properties: {\n    email: l['Work email'], firstname: first, lastname: rest.join(' '), jobtitle: l['Job title'] || '', website: l['Company website'] || '',\n    hubspot_owner_id: l.owner_id, hs_lead_status: tier === 'C' ? 'UNQUALIFIED' : 'NEW',\n    ai_fit_score: score, ai_tier: tier, ai_summary: summary.slice(0, 4000) } }] },\n  task_props: { hs_timestamp: new Date(Date.now() + (tier === 'A' ? 15 : 24 * 60) * 60000).toISOString(),\n    hs_task_subject: `${tier === 'A' ? 'CALL NOW' : 'Follow up'}: ${l['Full name']} (tier ${tier}, ${score}/100)`,\n    hs_task_body: summary, hs_task_status: 'NOT_STARTED', hs_task_type: tier === 'A' ? 'CALL' : 'EMAIL',\n    hs_task_priority: tier === 'A' ? 'HIGH' : tier === 'B' ? 'MEDIUM' : 'LOW', hubspot_owner_id: l.owner_id }\n} }];"
+      },
+      "id": "57b29fe2-c63b-4be3-9398-1b1207855736",
+      "name": "Prepare CRM updates",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1180,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.hubapi.com/crm/v3/objects/contacts/batch/upsert",
+        "options": {
+          "timeout": 30000
+        },
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.contact_body) }}"
+      },
+      "id": "72456805-e9c2-406b-b75d-dffada09aff4",
+      "name": "Upsert contact in HubSpot",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1400,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.hubapi.com/crm/v3/objects/tasks",
+        "options": {
+          "timeout": 30000
+        },
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ properties: $('Prepare CRM updates').item.json.task_props, associations: [{ to: { id: $json.results[0].id }, types: [{ associationCategory: 'HUBSPOT_DEFINED', associationTypeId: 204 }] }] }) }}"
+      },
+      "id": "11e8befd-4734-497a-8fb9-d5b97f41b533",
+      "name": "Create task for owner",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1620,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Prepare CRM updates').item.json.slack_channel }}"
+        },
+        "text": "=*Tier {{ $('Prepare CRM updates').item.json.tier }} lead ({{ $('Prepare CRM updates').item.json.score }}/100)* for {{ $('Prepare CRM updates').item.json.owner_name }}\n{{ $('Prepare CRM updates').item.json.first }} {{ $('Prepare CRM updates').item.json.last }}, {{ $('Prepare CRM updates').item.json.title }} at {{ $('Prepare CRM updates').item.json.website }}\n{{ $('Prepare CRM updates').item.json.summary }}\nLead to CRM in {{ Math.round(($now.toMillis() - new Date($('Lead form').first().json.submittedAt).getTime()) / 1000) }} seconds.",
+        "otherOptions": {}
+      },
+      "id": "f13687ca-6958-427a-98a4-99a695fcacf3",
+      "name": "Ping owner in Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1840,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a5021ef5-52e6-4843-9cc1-d4abcefef56a",
+              "leftValue": "={{ $('Prepare CRM updates').item.json.tier }}",
+              "rightValue": "C",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "5a1eff69-f6c9-47aa-b0d4-e87ef1fd4fac",
+      "name": "Reply to tier A or B?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2060,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('Prepare CRM updates').item.json.email }}",
+        "subject": "={{ $('Prepare CRM updates').item.json.reply_subject }}",
+        "emailType": "html",
+        "message": "={{ $('Prepare CRM updates').item.json.reply_body.replaceAll('\\n', '<br>') }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "4cc7d5a9-0bda-4738-a587-cc4012a1fa47",
+      "name": "Send personal reply",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        2280,
+        -100
+      ]
+    }
+  ],
+  "connections": {
+    "Lead form": {
+      "main": [
+        [
+          {
+            "node": "Sales settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sales settings": {
+      "main": [
+        [
+          {
+            "node": "Read their website",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read their website": {
+      "main": [
+        [
+          {
+            "node": "Assign owner and clean site",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assign owner and clean site": {
+      "main": [
+        [
+          {
+            "node": "Qualify with Claude",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Qualify with Claude": {
+      "main": [
+        [
+          {
+            "node": "Prepare CRM updates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare CRM updates": {
+      "main": [
+        [
+          {
+            "node": "Upsert contact in HubSpot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upsert contact in HubSpot": {
+      "main": [
+        [
+          {
+            "node": "Create task for owner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create task for owner": {
+      "main": [
+        [
+          {
+            "node": "Ping owner in Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ping owner in Slack": {
+      "main": [
+        [
+          {
+            "node": "Reply to tier A or B?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply to tier A or B?": {
+      "main": [
+        [
+          {
+            "node": "Send personal reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Qualify with Claude",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}

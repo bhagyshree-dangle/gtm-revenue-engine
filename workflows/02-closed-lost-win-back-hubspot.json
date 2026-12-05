@@ -1,0 +1,594 @@
+{
+  "name": "Closed Lost Win Back (HubSpot deals, news signals, Claude verdicts)",
+  "versionId": "f6421661-40ad-4e05-966d-c3dcf0b8c48f",
+  "nodes": [
+    {
+      "parameters": {
+        "content": "## Closed Lost Win Back (Claude + n8n + HubSpot)\nEvery Monday it pulls deals lost 90 to 365 days ago from **HubSpot**, with their company, contact and the lost reason. It checks 90 days of news for each company, and Claude decides if the reason they said no has changed (new funding, new leader, new fiscal year). Revivable deals get a HubSpot task for the owner and a ready Gmail draft. Every deal is stamped so it is not checked twice, and Slack gets a weekly win back report with the pipeline value found.\n\n**HubSpot setup:** private app token with deals, companies, contacts and tasks scopes, plus deal properties win_back_status (single line text), win_back_score (number), win_back_checked_on (date picker).\n\nBuilt by Bhagyshree Dangle",
+        "width": 640,
+        "height": 360,
+        "color": 5
+      },
+      "id": "37c8ab41-f197-49c8-9b8f-1cdc7c770e1e",
+      "name": "Read me",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -420
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9 * * 1"
+            }
+          ]
+        }
+      },
+      "id": "3cdc05c5-d19d-4b19-8690-d1b5927ba8c0",
+      "name": "Every Monday 9am",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "cf3cac6e-76f3-47bc-b979-5a9eb6df34c0",
+              "name": "offer",
+              "type": "string",
+              "value": "Done for you AI workflow automation for operations and revenue teams, live in 4 weeks."
+            },
+            {
+              "id": "c6ea493b-7771-46b4-aca2-9196efa3b97f",
+              "name": "currency",
+              "type": "string",
+              "value": "USD"
+            },
+            {
+              "id": "525d0690-f34f-4eed-9bae-15e59be208bf",
+              "name": "min_days",
+              "type": "number",
+              "value": 90
+            },
+            {
+              "id": "44949e1f-3c0e-48cb-ab65-4d1b0ea35072",
+              "name": "max_days",
+              "type": "number",
+              "value": 365
+            },
+            {
+              "id": "8723164a-56bc-4215-b2d8-2e3c369fe181",
+              "name": "slack_channel",
+              "type": "string",
+              "value": "#revenue"
+            }
+          ]
+        },
+        "includeOtherFields": false,
+        "options": {}
+      },
+      "id": "dfff23f8-832f-4811-8524-0a744628897e",
+      "name": "Win back settings",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.hubapi.com/crm/v3/objects/deals/search",
+        "options": {
+          "timeout": 30000
+        },
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ filterGroups: [{ filters: [ { propertyName: 'dealstage', operator: 'EQ', value: 'closedlost' }, { propertyName: 'closedate', operator: 'BETWEEN', value: String(Date.now() - $json.max_days * 864e5), highValue: String(Date.now() - $json.min_days * 864e5) }, { propertyName: 'win_back_status', operator: 'NOT_HAS_PROPERTY' } ] }], properties: ['dealname', 'amount', 'closedate', 'closed_lost_reason', 'hubspot_owner_id', 'deal_currency_code'], sorts: [{ propertyName: 'amount', direction: 'DESCENDING' }], limit: 25 }) }}"
+      },
+      "id": "12e87ba5-8b5c-476c-ac83-e940a26931bf",
+      "name": "Find lost deals in HubSpot",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "results",
+        "options": {}
+      },
+      "id": "b1757346-2fad-4791-94b2-4cfba7bc2720",
+      "name": "Lost deals",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.hubapi.com/crm/v3/objects/deals/{{ $json.id }}?associations=companies,contacts",
+        "options": {
+          "timeout": 30000
+        },
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken"
+      },
+      "id": "d9d9165f-8f9e-4813-b333-d7bdcdeb4108",
+      "name": "Deal associations",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.hubapi.com/crm/v3/objects/companies/{{ $json.associations?.companies?.results?.[0]?.id || '0' }}?properties=name,domain,industry,numberofemployees",
+        "options": {
+          "timeout": 30000
+        },
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken"
+      },
+      "id": "5ebd954a-f13b-49f4-b4fe-9df7d4078dd9",
+      "name": "Company details",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1100,
+        0
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://api.hubapi.com/crm/v3/objects/contacts/{{ $('Deal associations').item.json.associations?.contacts?.results?.[0]?.id || '0' }}?properties=firstname,lastname,email,jobtitle",
+        "options": {
+          "timeout": 30000
+        },
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken"
+      },
+      "id": "d45152c7-d8ad-484d-92fe-40f2074ca72d",
+      "name": "Contact details",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1320,
+        0
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "method": "GET",
+        "url": "=https://news.google.com/rss/search?q={{ encodeURIComponent('\"' + ($('Company details').item.json.properties?.name || $('Lost deals').item.json.properties.dealname) + '\" when:90d') }}&hl=en&gl=US&ceid=US:en",
+        "options": {
+          "timeout": 30000,
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "id": "4b435eab-3301-4e38-aca3-8099dc8cbc20",
+      "name": "Company news 90 days",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1540,
+        0
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "function headlines(xml, n) {\n  const items = [...String(xml || '').matchAll(/<item>([\\s\\S]*?)<\\/item>/g)].slice(0, n || 5);\n  const pick = (s, tag) => ((s.match(new RegExp('<' + tag + '>([\\\\s\\\\S]*?)<\\\\/' + tag + '>')) || [])[1] || '')\n    .replace(/<!\\[CDATA\\[|\\]\\]>/g, '').replace(/&amp;/g, '&').replace(/&#39;/g, \"'\").replace(/&quot;/g, '\"').trim();\n  return items.map(m => '- ' + pick(m[1], 'title') + ' (' + pick(m[1], 'pubDate').slice(5, 16) + ')');\n}\n\nconst d = $('Lost deals').item.json;\nconst co = $('Company details').item.json.properties || {};\nconst ct = $('Contact details').item.json.properties || {};\nconst cfg = $('Win back settings').first().json;\nconst p = d.properties || {};\nreturn { json: {\n  offer: cfg.offer, deal_id: d.id, dealname: p.dealname, amount: Number(p.amount) || 0, currency: p.deal_currency_code || cfg.currency,\n  owner_id: p.hubspot_owner_id || '', lost_reason: p.closed_lost_reason || 'Not recorded',\n  days_since_lost: Math.round((Date.now() - new Date(p.closedate)) / 864e5),\n  company: co.name || p.dealname, domain: co.domain || '', industry: co.industry || 'unknown', employees: co.numberofemployees || 'unknown',\n  contact_id: $('Contact details').item.json.id || '', contact_first: ct.firstname || '', contact_last: ct.lastname || '',\n  contact_title: ct.jobtitle || '', contact_email: ct.email || '',\n  headlines: headlines($json.data, 6).join('\\n') || 'No news found.'\n} };",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "0214b562-cc91-44a8-a264-bcc8366b259a",
+      "name": "Bundle deal context",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1760,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=You are a revenue strategist reviewing a lost deal to decide if it is worth reopening now.\n\nWhat we sell: {{ $json.offer }}\n\nDeal: {{ $json.dealname }} | value {{ $json.amount }} {{ $json.currency }} | lost {{ $json.days_since_lost }} days ago\nLost reason recorded by the rep: {{ $json.lost_reason }}\nCompany: {{ $json.company }} ({{ $json.domain }}), industry {{ $json.industry }}, employees {{ $json.employees }}\nContact: {{ $json.contact_first }} {{ $json.contact_last }}, {{ $json.contact_title }}\n\nNews about the company in the last 90 days:\n{{ $json.headlines }}\n\nThink: did the reason they said no change? Examples: budget reason plus new funding or a new fiscal year; timing reason plus enough time passed; champion left plus a new leader hired; competitor chosen plus news of problems.\nBe honest. If nothing changed, say wait.\n\nReturn ONLY valid JSON with keys:\nrevive_score (0 to 100), what_changed (one sentence citing the news or the time passed),\nangle (the reason to reach out now, one sentence),\nrecommended_action (email, call or wait),\nemail_subject (under 7 words), email_body (under 100 words, acknowledges the earlier conversation honestly, no guilt trips, ends with an easy yes or no question)."
+      },
+      "id": "d7d8990d-1d72-46a3-b179-1cb756e59f13",
+      "name": "Judge the deal with Claude",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        1980,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "claude-sonnet-4-5"
+        },
+        "options": {
+          "maxTokensToSample": 4000,
+          "temperature": 0.2
+        }
+      },
+      "id": "31cff900-979f-495d-8728-1acbc80804e4",
+      "name": "Claude",
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        1980,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Claude is asked for JSON only. This keeps the workflow alive even if it adds extra words.\nfunction parseAI(raw) {\n  const s = String(raw || '');\n  const m = s.match(/\\{[\\s\\S]*\\}/);\n  try { return JSON.parse(m ? m[0] : s); }\n  catch (e) { return { parse_error: s.slice(0, 400) }; }\n}\n\nconst ai = parseAI($json.text);\nconst d = $('Bundle deal context').item.json;\nconst score = Number(ai.revive_score) || 0;\nreturn { json: { ...d, revive_score: score, what_changed: ai.what_changed || '', angle: ai.angle || '',\n  action: ai.recommended_action || 'wait', email_subject: ai.email_subject || '', email_body: ai.email_body || '',\n  status: score >= 60 ? 'revive' : 'wait' } };",
+        "mode": "runOnceForEachItem"
+      },
+      "id": "3b63373b-f673-4c7f-b8f8-0669891db1c9",
+      "name": "Parse verdict",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2280,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "PATCH",
+        "url": "=https://api.hubapi.com/crm/v3/objects/deals/{{ $json.deal_id }}",
+        "options": {
+          "timeout": 30000
+        },
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ properties: { win_back_status: $json.status, win_back_score: $json.revive_score, win_back_checked_on: new Date().toISOString().slice(0, 10) } }) }}"
+      },
+      "id": "5239faf7-9da7-4414-a583-1bb8826c355f",
+      "name": "Stamp deal in HubSpot",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2500,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "73ec76b4-fcdd-40a3-a895-f4db018d0788",
+              "leftValue": "={{ $('Parse verdict').item.json.revive_score }}",
+              "rightValue": 60,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "looseTypeValidation": true,
+        "options": {}
+      },
+      "id": "e7f9f14e-3cfd-4bc3-a22a-c1a3dd4f9f32",
+      "name": "Worth reopening?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2720,
+        -120
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.hubapi.com/crm/v3/objects/tasks",
+        "options": {
+          "timeout": 30000
+        },
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "hubspotAppToken",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ properties: { hs_timestamp: new Date(Date.now() + 864e5).toISOString(), hs_task_subject: 'Win back: ' + $('Parse verdict').item.json.dealname + ' (' + $('Parse verdict').item.json.revive_score + '/100)', hs_task_body: 'What changed: ' + $('Parse verdict').item.json.what_changed + '\\nAngle: ' + $('Parse verdict').item.json.angle + '\\nDraft is in Gmail.', hs_task_status: 'NOT_STARTED', hs_task_priority: 'HIGH', hs_task_type: 'EMAIL', hubspot_owner_id: $('Parse verdict').item.json.owner_id }, associations: [{ to: { id: $('Parse verdict').item.json.deal_id }, types: [{ associationCategory: 'HUBSPOT_DEFINED', associationTypeId: 216 }] }] }) }}"
+      },
+      "id": "3cccdcf5-7db8-450d-bf8a-33fdc8c9c1ee",
+      "name": "Task for deal owner",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2940,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ $('Parse verdict').item.json.email_subject }}",
+        "emailType": "html",
+        "message": "={{ $('Parse verdict').item.json.email_body.replaceAll('\\n', '<br>') }}",
+        "options": {
+          "sendTo": "={{ $('Parse verdict').item.json.contact_email }}"
+        }
+      },
+      "id": "679d9670-8722-439a-838a-ebdea47c0450",
+      "name": "Draft win back email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        3160,
+        -200
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "const rows = $input.all().map(i => i.json);\nconst hot = rows.filter(r => r.status === 'revive').sort((a, b) => b.amount - a.amount);\nconst value = hot.reduce((s, r) => s + r.amount, 0);\nconst cur = rows[0]?.currency || '';\nconst lines = hot.slice(0, 10).map(r => `\u2022 *${r.dealname}* (${cur} ${r.amount.toLocaleString()}, score ${r.revive_score}): ${r.angle}`).join('\\n');\nreturn [{ json: { text: `*Win back report:* checked ${rows.length} lost deals. *${hot.length} worth reopening* with ${cur} ${value.toLocaleString()} in pipeline. Drafts are in Gmail and tasks are in HubSpot.\\n${lines}` } }];"
+      },
+      "id": "8f3e3ec0-4d52-4f38-9fd3-ecd12fd74365",
+      "name": "Weekly win back report",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2500,
+        140
+      ]
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "={{ $('Win back settings').first().json.slack_channel }}"
+        },
+        "text": "={{ $json.text }}",
+        "otherOptions": {}
+      },
+      "id": "2c07e635-e079-4545-a6d2-188cdfa8999f",
+      "name": "Post report to Slack",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        2720,
+        140
+      ]
+    }
+  ],
+  "connections": {
+    "Every Monday 9am": {
+      "main": [
+        [
+          {
+            "node": "Win back settings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Win back settings": {
+      "main": [
+        [
+          {
+            "node": "Find lost deals in HubSpot",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find lost deals in HubSpot": {
+      "main": [
+        [
+          {
+            "node": "Lost deals",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lost deals": {
+      "main": [
+        [
+          {
+            "node": "Deal associations",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Deal associations": {
+      "main": [
+        [
+          {
+            "node": "Company details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Company details": {
+      "main": [
+        [
+          {
+            "node": "Contact details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Contact details": {
+      "main": [
+        [
+          {
+            "node": "Company news 90 days",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Company news 90 days": {
+      "main": [
+        [
+          {
+            "node": "Bundle deal context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Bundle deal context": {
+      "main": [
+        [
+          {
+            "node": "Judge the deal with Claude",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Judge the deal with Claude": {
+      "main": [
+        [
+          {
+            "node": "Parse verdict",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse verdict": {
+      "main": [
+        [
+          {
+            "node": "Stamp deal in HubSpot",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Weekly win back report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stamp deal in HubSpot": {
+      "main": [
+        [
+          {
+            "node": "Worth reopening?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Worth reopening?": {
+      "main": [
+        [
+          {
+            "node": "Task for deal owner",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Task for deal owner": {
+      "main": [
+        [
+          {
+            "node": "Draft win back email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Weekly win back report": {
+      "main": [
+        [
+          {
+            "node": "Post report to Slack",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claude": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Judge the deal with Claude",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": false
+  },
+  "tags": []
+}
