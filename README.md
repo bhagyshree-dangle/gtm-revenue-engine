@@ -2,10 +2,13 @@
 
 Two revenue workflows that turn speed and memory into pipeline: answer every inbound lead in under a minute, and recover deals you already lost. Built with Claude for judgement, n8n for orchestration and HubSpot as the system of record.
 
-| Workflow | What it does | Estimated impact | Case study |
+| Workflow | What it does | Measured result | Case study |
 |---|---|---|---|
-| [Speed to Lead](docs/01-speed-to-lead-hubspot.md) | Every demo request is researched, qualified by Claude, routed in HubSpot and answered personally in under a minute. | **< 60 sec** from form to reply | [PDF](case-studies/01-speed-to-lead-hubspot.pdf) |
-| [Closed Lost Win Back](docs/02-closed-lost-win-back-hubspot.md) | Every Monday it rechecks lost deals for new signals and hands reps the ones worth reopening, with a draft ready. | **Free pipeline** from deals you already lost | [PDF](case-studies/02-closed-lost-win-back-hubspot.pdf) |
+| [Speed to Lead](docs/01-speed-to-lead-hubspot.md) | Every demo request is researched, qualified by Claude, routed in HubSpot and answered personally within seconds. | **5 sec** to qualify and draft the reply, vs 5 min by hand | [PDF](case-studies/01-speed-to-lead-hubspot.pdf) |
+| [Closed Lost Win Back](docs/02-closed-lost-win-back-hubspot.md) | Every Monday it rechecks lost deals for new signals and hands reps the ones worth reopening, with a draft ready. | **4 sec** per lost deal judged | [PDF](case-studies/02-closed-lost-win-back-hubspot.pdf) |
+
+## Measured, not estimated
+Every Claude step was benchmarked on fixed sample data: 3 timed runs per workflow, each answer checked by code against known correct results (exact totals, the right owners, the right flags). Across two rounds that is **54 runs and 222 of 222 checks passed**. Method and raw results: [`benchmarks/`](benchmarks/).
 
 ## Start in 2 minutes
 1. Download a JSON from [`workflows/`](workflows/).
