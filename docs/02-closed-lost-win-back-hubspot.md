@@ -29,8 +29,8 @@ Reps get a short list of lost deals where the reason for no has actually changed
 6. Deals scoring 60 or more get a HubSpot task for the owner and a Gmail draft
 7. Slack gets a weekly report with the pipeline value worth reopening
 
-## Estimated impact
-**Free pipeline from deals you already lost.** No new leads are bought. Value depends on your lost deal volume, and the weekly Slack report shows the real number.
+## Measured impact
+**4 sec per lost deal judged.** Measured: median of 3 runs (4.0 sec). A lost deal with new growth news scored 68 and got a draft every time, and a tiny lost deal with no news scored 8 and was correctly told to wait. 9 of 9 checks passed. See [`benchmarks/`](../benchmarks/) for the raw results.
 
 ## Build it yourself in 15 minutes
 1. **Get n8n.** Use n8n Cloud (free trial) or self host it. Use a recent n8n 1.x; these workflows were imported and checked against n8n 1.123.

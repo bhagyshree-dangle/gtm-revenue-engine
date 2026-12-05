@@ -1,6 +1,6 @@
 # Speed to Lead
 
-> Every demo request is researched, qualified by Claude, routed in HubSpot and answered personally in under a minute.
+> Every demo request is researched, qualified by Claude, routed in HubSpot and answered personally within seconds.
 
 **Area:** Inbound · **Stack:** n8n Form, Claude, HubSpot API, Slack, Gmail · **Workflow file:** [`workflows/01-speed-to-lead-hubspot.json`](../workflows/01-speed-to-lead-hubspot.json)
 
@@ -9,7 +9,7 @@ Demo form → Read website → Claude qualifies → Round robin → HubSpot cont
 ```
 
 ## What is this project
-Every demo request is researched, qualified by Claude, routed in HubSpot and answered personally in under a minute.
+Every demo request is researched, qualified by Claude, routed in HubSpot and answered personally within seconds.
 
 ## The problem it solves
 Most inbound leads wait hours for a reply. By then they have booked a call with a competitor. Reps also waste time on students, spam and poor fits.
@@ -18,7 +18,7 @@ Most inbound leads wait hours for a reply. By then they have booked a call with 
 Response time is one of the few sales levers that costs nothing. Research published in Harvard Business Review found firms that tried to reach a lead within an hour were nearly seven times as likely to qualify it as firms that waited longer.
 
 ## How it helps
-Tier A leads get a personal reply with a booking link in under a minute and a CALL NOW task for their owner. Tier C never reaches a rep's calendar. Every decision is written into HubSpot so managers can audit it.
+Tier A leads get a personal reply with a booking link within seconds and a CALL NOW task for their owner. Tier C never reaches a rep's calendar. Every decision is written into HubSpot so managers can audit it.
 
 ## What it does, step by step
 1. A lead fills the demo form
@@ -30,8 +30,8 @@ Tier A leads get a personal reply with a booking link in under a minute and a CA
 7. Slack pings the owner with the time from form to CRM
 8. Tier A and B get a personal reply by email
 
-## Estimated impact
-**< 60 sec from form to reply.** Measured inside the workflow: the Slack alert shows seconds from form submission to CRM. Typical inbound response elsewhere is hours.
+## Measured impact
+**5 sec to qualify and draft the reply, vs 5 min by hand.** Measured: median of 3 runs of the Claude step on a sample lead (5.4 sec): tier A every time, score 92, booking link in every reply, 12 of 12 checks passed. The HubSpot, Slack and email steps add a few seconds and are not in this number. Manual time is my own estimate for research plus a personal email. See [`benchmarks/`](../benchmarks/) for the raw results.
 
 ## Build it yourself in 15 minutes
 1. **Get n8n.** Use n8n Cloud (free trial) or self host it. Use a recent n8n 1.x; these workflows were imported and checked against n8n 1.123.
@@ -50,7 +50,7 @@ Tier A leads get a personal reply with a booking link in under a minute and a CA
 * **A human stays in the loop** for anything sent to a real person outside the team: invites, negotiations and win back emails are drafts, not auto sends.
 
 ## Loom walkthrough script (about 110 seconds)
-* Hook (0 to 10 sec): "If a lead fills your demo form right now, how long until someone replies? For most companies it is hours. Mine replies in under a minute, and it is personal."
+* Hook (0 to 10 sec): "If a lead fills your demo form right now, how long until someone replies? For most companies it is hours. Mine qualifies the lead and drafts a personal reply in about 5 seconds."
 * Problem (10 to 20 sec): "Slow replies lose deals, and reps waste time on students and spam."
 * Live run (20 to 60 sec): Fill the form with a real company. Switch to n8n and show the execution light up node by node. Say: "It reads their website, Claude scores them against my ideal customer, and picks the next rep fairly."
 * Proof in the CRM (60 to 80 sec): Open HubSpot. Show the contact with ai_fit_score, ai_tier and the summary, and the CALL NOW task. Show the Slack ping with the seconds counter.
