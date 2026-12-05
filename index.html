@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bugs GTM Engine</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112,500;125,800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE revenue engineer: fast, precise, a little cocky about speed
+   IDEA a live pipeline: thousands of signals pull together into one funnel, and deals drop through it
+   PICTURE a particle field that spells the name, then morphs into a working funnel on scroll; below, real HubSpot style records that fill as Claude runs
+   COLOUR deep pipeline green ground (growth), lime for won, orange for hot leads, mint text; one fixed night palette
+   TYPE Archivo expanded 800 display + Inter text
+   LAYOUT laptop: copy left over the field, funnel right; engines as story left, live record right; phone stacks in that order */
+:root{color-scheme:dark;--bg:#0b2219;--bg2:#0f2c20;--card:#143828;--card2:#1a4532;--ink:#effbe8;--mute:#a7c8b4;--line:#285640;--lime:#c8f169;--hot:#ff8a4c;--ice:#9fe0ff}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:76px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;font-stretch:125%;font-weight:800;line-height:1.04;letter-spacing:-.02em;margin:0;text-wrap:balance}
+h2{font-size:clamp(28px,4.2vw,48px)}
+a{color:inherit}
+.band{padding-block:clamp(48px,7vw,100px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{color:var(--mute);font-size:17px;max-width:62ch}
+button{font:inherit}
+.btn{display:inline-flex;align-items:center;gap:10px;min-height:48px;padding:0 22px;border-radius:12px;font-weight:700;text-decoration:none;border:2px solid var(--lime);background:none;color:var(--lime);cursor:pointer;transition:transform .2s,background .2s}
+.btn:hover{transform:translateY(-2px)}
+.btn.solid{background:var(--lime);color:#0b2219}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:40;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px max(5vw,16px);background:color-mix(in srgb,var(--bg) 80%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.mk{display:flex;align-items:center;gap:10px;font:800 18px Archivo,sans-serif;font-stretch:125%;text-decoration:none}
+.mk i{width:30px;height:30px;border-radius:8px;background:var(--lime);position:relative}
+.mk i::after{content:"";position:absolute;left:7px;right:7px;top:8px;bottom:8px;background:#0b2219;clip-path:polygon(0 0,100% 0,62% 55%,62% 100%,38% 100%,38% 55%)}
+.nv{display:flex;gap:2px;flex-wrap:wrap}
+.nv a{text-decoration:none;font-weight:600;font-size:14px;padding:10px 12px;border-radius:10px;white-space:nowrap}
+.nv a:hover{background:var(--card)}
+.nv a.c{background:var(--lime);color:#0b2219}
+@media(max-width:720px){.nv a:not(.c){display:none}}
+</style>
+<nav><a class="mk" href="#top"><i></i>Bugs / GTM</a><div class="nv"><a href="#speed">Speed to Lead</a><a href="#winback">Win Back</a><a href="#stack">Stack</a><a href="https://github.com/bhagyshree-dangle/gtm-revenue-engine">GitHub</a><a class="c" href="#contact">Talk to me</a></div></nav>
+
+<style>
+.stage{position:relative;height:190vh}
+.pin{position:sticky;top:0;height:100svh;min-height:600px;overflow:hidden}
+#field{position:absolute;inset:0;width:100%;height:100%}
+.hcopy{position:relative;z-index:2;height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding:0 max(5vw,16px) clamp(40px,7vh,90px);max-width:1240px;margin:0 auto;pointer-events:none}
+.hcopy>*{pointer-events:auto}
+.kick{display:inline-flex;align-self:flex-start;gap:8px;align-items:center;font-size:14px;font-weight:600;padding:7px 12px;border-radius:10px;background:color-mix(in srgb,var(--bg) 70%,transparent);border:1px solid var(--line);color:var(--mute)}
+.kick b{width:8px;height:8px;border-radius:50%;background:var(--lime);box-shadow:0 0 12px var(--lime)}
+.hcopy h1{font-size:clamp(38px,6.4vw,86px);margin:16px 0 12px;max-width:13ch;text-shadow:0 2px 24px var(--bg)}
+.hcopy h1 span{color:var(--lime)}
+.hcopy p{max-width:52ch;color:var(--mute);font-size:17px;margin:0 0 22px;text-shadow:0 1px 12px var(--bg)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.live{position:absolute;z-index:2;right:max(5vw,16px);top:84px;display:grid;gap:8px;font-size:14px}
+.live div{background:color-mix(in srgb,var(--card) 88%,transparent);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;gap:18px;min-width:210px}
+.live b{color:var(--lime);font-variant-numeric:tabular-nums;white-space:nowrap}
+.scrollhint{font-size:13px;color:var(--mute)}
+@media(max-width:700px){.live{display:none}.stage{height:160vh}}
+</style>
+<div class="stage" id="top">
+  <div class="pin">
+    <canvas id="field" aria-label="Glowing particles spell the name Bugs, then pull together into a sales funnel as you scroll, with deals dropping through it"></canvas>
+    <div class="live" aria-hidden="true"><div>Signals in field <b id="sig">0</b></div><div>Deals through funnel <b id="won">0</b></div></div>
+    <div class="hcopy">
+      <span class="kick"><b></b>GTM portfolio · Claude + n8n + HubSpot</span>
+      <h1>Pipeline that <span>does not sleep.</span></h1>
+      <p>I am Bhagyshree (Bugs). I build revenue workflows where Claude does the judging, n8n does the running and HubSpot keeps the record. Every lead answered in under a minute. Every lost deal rechecked every Monday.</p>
+      <div class="row"><a class="btn solid" href="#speed">Run the engines live</a><button class="btn" id="pack">Portfolio pack (PDF)</button><span class="scrollhint" id="packst" role="status">Scroll to build the funnel</span></div>
+    </div>
+  </div>
+</div>
+
+<style>
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:var(--line);border-block:1px solid var(--line)}
+.stats div{background:var(--bg2);padding:clamp(22px,3vw,36px) max(5vw,16px)}
+.stats b{display:block;font:800 clamp(34px,4.6vw,60px) Archivo,sans-serif;font-stretch:125%;color:var(--lime);line-height:1;white-space:nowrap}
+.stats span{color:var(--mute);font-size:15px;display:block;margin-top:8px;max-width:30ch}
+.stats a{color:var(--ice)}
+@media(max-width:760px){.stats{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="stats">
+  <div><b>~7x</b><span>more likely to qualify a lead when you reach out within an hour, per <a href="https://hbr.org/2011/03/the-short-life-of-online-sales-leads">Harvard Business Review</a> research</span></div>
+  <div><b>&lt; 60s</b><span>from form submit to HubSpot record, owner task and personal reply in my Speed to Lead build</span></div>
+  <div><b>0</b><span>new leads bought by Win Back. It mines the deals you already lost.</span></div>
+</div>
+
+<style>
+.eng{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);align-items:start;margin-top:36px}
+.tagline{font-weight:700;color:var(--hot);font-size:14px}
+.story h3{font-size:clamp(24px,3vw,34px);margin:6px 0 10px}
+.story h4{margin:18px 0 4px;font-size:15px;color:var(--lime)}
+.story p{margin:0;color:var(--mute)}
+.story ol{margin:6px 0 0;padding-left:20px;color:var(--mute)}
+.story ol li{margin:3px 0}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:18px 0}
+.flow span{font-size:13px;font-weight:700;padding:8px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);animation:on 5s infinite;animation-delay:calc(var(--i)*.55s)}
+.flow i{width:18px;height:2px;background:var(--line);flex:none}
+@keyframes on{0%,10%{border-color:var(--lime);color:var(--lime);box-shadow:0 0 16px -4px var(--lime)}20%,100%{}}
+.console{position:sticky;top:84px;background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.ch{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 16px;background:var(--card2);border-bottom:1px solid var(--line);font-size:13px;font-weight:700;color:var(--mute)}
+.ch .dots{display:flex;gap:6px}.ch .dots i{width:10px;height:10px;border-radius:50%;background:var(--line)}
+.cb{padding:18px}
+.cb label{display:block;font-size:13px;font-weight:700;color:var(--mute);margin:10px 0 5px}
+.cb input,.cb textarea,.cb select{width:100%;font:16px/1.45 Inter,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.st{font-size:13px;color:var(--mute)}
+.rec{margin-top:16px;border:1px solid var(--line);border-radius:16px;background:var(--bg);overflow:hidden}
+.rh{display:flex;gap:12px;align-items:center;padding:14px 16px;border-bottom:1px solid var(--line)}
+.av{width:42px;height:42px;border-radius:50%;background:var(--hot);display:grid;place-items:center;font-weight:800;color:#0b2219;flex:none}
+.rh b{display:block}
+.rh small{color:var(--mute)}
+.tier{margin-left:auto;font:800 22px Archivo,sans-serif;width:46px;height:46px;border-radius:12px;display:grid;place-items:center;background:var(--line);color:var(--mute);flex:none;transition:.4s}
+.props{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);font-size:14px}
+.props div{padding:9px 16px;border-bottom:1px solid var(--line)}
+.props div:nth-child(odd){color:var(--mute);font-family:ui-monospace,Menlo,monospace;font-size:13px}
+.props .fresh{animation:flash 1.2s}
+@keyframes flash{0%{background:color-mix(in srgb,var(--lime) 30%,transparent)}100%{background:none}}
+.meter{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin-top:6px}
+.meter i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--hot),var(--lime));transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.mail{margin-top:14px;border-radius:14px;background:#f4f8f2;color:#1b2b22;padding:14px 16px;font-size:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+.mail b{display:block;margin-bottom:6px}
+.clock{font-variant-numeric:tabular-nums;color:var(--lime);font-weight:800}
+.deals{display:grid;gap:8px;margin-top:6px}
+.deal{all:unset;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);min-height:44px}
+.deal[aria-pressed=true]{border-color:var(--hot)}
+.deal small{color:var(--mute);grid-column:1/-1}
+.deal span{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:700}
+.raw{white-space:pre-wrap;font:12px/1.5 ui-monospace,Menlo,monospace;color:var(--mute);max-height:160px;overflow:auto;margin-top:10px}
+@media(max-width:900px){.eng{grid-template-columns:minmax(0,1fr)}.console{position:static}}
+@media(max-width:460px){.g2{grid-template-columns:minmax(0,1fr)}.props{grid-template-columns:minmax(0,1fr)}.props div:nth-child(odd){padding-bottom:0;border:0}}
+</style>
+<section class="band" id="speed">
+  <div class="wrap">
+    <h2>Engine 1: Speed to Lead</h2>
+    <p class="lede">Type a lead below and press run. Claude uses the exact qualification prompt from my n8n workflow, and you watch the HubSpot record, the owner task and the reply build themselves.</p>
+    <div class="eng">
+      <div class="story" id="s1"></div>
+      <div class="console">
+        <div class="ch"><span class="dots"><i></i><i></i><i></i></span><span>Demo form → Claude → HubSpot</span><span class="clock" id="clk">0.0s</span></div>
+        <div class="cb">
+          <div class="g2"><div><label for="l_name">Full name</label><input id="l_name" value="Priya Shah"></div><div><label for="l_title">Job title</label><input id="l_title" value="Head of Operations"></div>
+          <div><label for="l_email">Work email</label><input id="l_email" value="priya@gulfcoldchain.example"></div><div><label for="l_site">Company website</label><input id="l_site" value="gulfcoldchain.example"></div></div>
+          <label for="l_need">What are you trying to fix</label><textarea id="l_need" rows="2">Our ops team spends Monday building delivery reports by hand and customer emails sit for a day.</textarea>
+          <label for="l_about">About their company (in the workflow this is read from their website)</label><textarea id="l_about" rows="3">Gulf Cold Chain is a temperature controlled logistics company with 340 staff and 6 warehouses across the UAE and Oman, serving pharma and food retailers. Hiring 3 dispatch coordinators. Recently won a 5 year contract with a regional supermarket chain.</textarea>
+          <div class="row" style="margin-top:14px"><button class="btn solid" id="run1">Run the lead through</button><span class="st" id="st1" role="status">Fictional sample lead. Edit anything.</span></div>
+          <div class="rec" id="rec1">
+            <div class="rh"><div class="av" id="av">PS</div><div><b id="rn">Priya Shah</b><small id="rt">Head of Operations</small></div><div class="tier" id="tier">?</div></div>
+            <div class="props" id="props1"><div>hs_lead_status</div><div>waiting</div><div>hubspot_owner_id</div><div>waiting</div><div>ai_fit_score</div><div>waiting</div><div>ai_summary</div><div>waiting</div><div>task</div><div>waiting</div></div>
+          </div>
+          <div class="mail" id="mail1" hidden></div>
+          <div class="raw" id="raw1"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" id="winback" style="background:var(--bg2)">
+  <div class="wrap">
+    <h2>Engine 2: Closed Lost Win Back</h2>
+    <p class="lede">Every Monday this engine reopens the CRM graveyard. Pick a lost deal, and Claude decides if the reason they said no has changed, using the same prompt as the workflow.</p>
+    <div class="eng">
+      <div class="story" id="s2"></div>
+      <div class="console">
+        <div class="ch"><span class="dots"><i></i><i></i><i></i></span><span>HubSpot lost deals → news → Claude</span><span>Monday 9:00</span></div>
+        <div class="cb">
+          <div class="deals" id="deals"></div>
+          <label for="w_news">News found for this company (in the workflow this comes from Google News)</label><textarea id="w_news" rows="3"></textarea>
+          <div class="row" style="margin-top:14px"><button class="btn solid" id="run2">Judge this deal</button><span class="st" id="st2" role="status">Fictional sample deals.</span></div>
+          <div class="rec">
+            <div class="rh"><div><b id="dn">Deal</b><small id="dm"></small></div><div class="tier" id="vs">?</div></div>
+            <div style="padding:12px 16px;border-bottom:1px solid var(--line)"><small class="st">Revive score</small><div class="meter"><i id="vm"></i></div></div>
+            <div class="props" id="props2"><div>win_back_status</div><div>waiting</div><div>win_back_score</div><div>waiting</div><div>what_changed</div><div>waiting</div><div>angle</div><div>waiting</div></div>
+          </div>
+          <div class="mail" id="mail2" hidden></div>
+          <div class="raw" id="raw2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.stk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:32px}
+.sk{border:1px solid var(--line);border-radius:18px;padding:22px;background:var(--card)}
+.sk b{font:800 22px Archivo,sans-serif;font-stretch:125%;color:var(--lime)}
+.sk p{margin:8px 0 0;color:var(--mute);font-size:15px}
+.dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:28px}
+.dl>div{border:1px dashed var(--line);border-radius:18px;padding:20px}
+.dl h3{font-size:19px;margin-bottom:6px}
+.dl p{margin:0 0 12px;color:var(--mute);font-size:15px}
+@media(max-width:900px){.stk{grid-template-columns:repeat(2,minmax(0,1fr))}.dl{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.stk{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="stack">
+  <div class="wrap">
+    <h2>Four layers, one job each</h2>
+    <div class="stk">
+      <div class="sk"><b>Claude</b><p>Judgement: fit, tier, what changed, the words. Always returns strict JSON so nothing downstream guesses.</p></div>
+      <div class="sk"><b>n8n</b><p>Orchestration: triggers, round robin memory, retries, branching and timing. Self hostable, no per task tax.</p></div>
+      <div class="sk"><b>HubSpot</b><p>System of record: contacts, deals, tasks and custom AI properties, so every decision is auditable by a manager.</p></div>
+      <div class="sk"><b>Slack + Gmail</b><p>Action: the owner is pinged, the lead hears back, drafts wait for a human where a human should decide.</p></div>
+    </div>
+    <div class="dl">
+      <div><h3>Speed to Lead workflow</h3><p>Import into n8n, add 4 credentials and 3 HubSpot properties. About 15 minutes.</p><div class="row"><button class="btn solid" data-pdf="01-speed-to-lead-hubspot" data-t="Speed to Lead">Case study + build guide (PDF)</button><button class="btn" data-dl="01-speed-to-lead-hubspot">n8n workflow (JSON)</button></div></div>
+      <div><h3>Win Back workflow</h3><p>Import into n8n, add a HubSpot private app token and 3 deal properties. About 15 minutes.</p><div class="row"><button class="btn solid" data-pdf="02-closed-lost-win-back-hubspot" data-t="Closed Lost Win Back">Case study + build guide (PDF)</button><button class="btn" data-dl="02-closed-lost-win-back-hubspot">n8n workflow (JSON)</button></div></div>
+    </div>
+    <p class="st" id="dlst" role="status">PDF for anyone who wants the story and the steps. JSON for builders: in n8n choose Import from file.</p>
+  </div>
+</section>
+
+<style>
+.me{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.me img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:24px;border:3px solid var(--lime)}
+.me ul{margin:14px 0 0;padding-left:20px;color:var(--mute)}
+.me li{margin:6px 0}
+.me li b{color:var(--ink)}
+@media(max-width:700px){.me{grid-template-columns:minmax(0,1fr)}.me img{max-width:220px}}
+</style>
+<section class="band" style="background:var(--bg2)">
+  <div class="wrap me">
+    <img src="photo.jpg" alt="Portrait of Bhagyshree Dangle">
+    <div>
+      <h2>Why an ops person builds better GTM systems</h2>
+      <ul>
+        <li><b>CRM in my hands for years:</b> Salesforce, Jira and Siebel at ADP, where I held 96% CSAT and met SLA every month at 99% accuracy.</li>
+        <li><b>Close to revenue content:</b> three years managing calendars, inbox and LinkedIn content for the CEO of a LinkedIn marketing agency.</li>
+        <li><b>A seller myself:</b> I run Rhyee, a UAE Shopify store, so I know what a lead costs and what a slow reply loses.</li>
+        <li><b>Quality obsessed:</b> I designed QA scorecards and RCA cycles at WNS. My workflows log every decision so a manager can audit them.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<style>
+.ct{background:var(--lime);color:#0b2219}
+.ct h2{font-size:clamp(34px,6vw,76px);max-width:14ch}
+.ct p{font-size:18px;max-width:60ch}
+.cc{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,15em),1fr));gap:12px;margin-top:26px}
+.cc a{display:block;padding:18px 20px;border-radius:14px;background:#0b2219;color:var(--ink);text-decoration:none;font-weight:700;overflow-wrap:anywhere;transition:transform .2s}
+.cc a:hover{transform:translateY(-4px)}
+.cc small{display:block;color:var(--mute);font-weight:600;font-size:13px}
+footer{padding:22px max(5vw,16px);display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:14px;color:var(--mute)}
+</style>
+<section class="band ct" id="contact">
+  <div class="wrap">
+    <h2>Let us make your pipeline faster than your competitor's.</h2>
+    <p>Open to GTM Engineer, RevOps Automation and AI Consultant roles in Dubai and remote, full time or contract.</p>
+    <div class="cc">
+      <a href="mailto:bhagyshreed12@gmail.com"><small>Email</small>bhagyshreed12@gmail.com</a>
+      <a href="tel:+971582879630"><small>Phone and WhatsApp</small>+971 58 287 9630</a>
+      <a href="https://linkedin.com/in/bhagyshree-dangle"><small>LinkedIn</small>linkedin.com/in/bhagyshree-dangle</a>
+      <a href="https://github.com/bhagyshree-dangle/gtm-revenue-engine"><small>Code on GitHub</small>bhagyshree-dangle/gtm-revenue-engine</a>
+      <a href="case-studies/gtm-revenue-engine-portfolio-pack.pdf" download="Bhagyshree Dangle GTM Portfolio.pdf" id="pack2"><small>Everything in one PDF</small>Portfolio pack, 5 pages</a>
+    </div>
+  </div>
+</section>
+<footer><span>© 2026 Bhagyshree Dangle · Dubai</span><a href="https://claude.ai/artifact/Ui7BFpfeSfHiYT6ai1hmZ8">Also see my AI Ops portfolio: seven back office workflows</a></footer>
+
+<script type="application/json" id="data">[{"id": "01-speed-to-lead-hubspot", "title": "Speed to Lead", "tag": "Inbound", "line": "Every demo request is researched, qualified by Claude, routed in HubSpot and answered personally in under a minute.", "problem": "Most inbound leads wait hours for a reply. By then they have booked a call with a competitor. Reps also waste time on students, spam and poor fits.", "why": "Response time is one of the few sales levers that costs nothing. Research published in Harvard Business Review found firms that tried to reach a lead within an hour were nearly seven times as likely to qualify it as firms that waited longer.", "helps": "Tier A leads get a personal reply with a booking link in under a minute and a CALL NOW task for their owner. Tier C never reaches a rep's calendar. Every decision is written into HubSpot so managers can audit it.", "does": ["A lead fills the demo form", "The workflow reads their company website", "Claude scores the fit against your ICP and sorts the lead into tier A, B or C with evidence", "Round robin picks the next owner fairly", "The contact is created or updated in HubSpot with AI score, tier and summary", "A HubSpot task is created for the owner (due in 15 minutes for tier A)", "Slack pings the owner with the time from form to CRM", "Tier A and B get a personal reply by email"], "impact": ["\u003c 60 sec", "from form to reply", "Measured inside the workflow: the Slack alert shows seconds from form submission to CRM. Typical inbound response elsewhere is hours."], "flow": ["Demo form", "Read website", "Claude qualifies", "Round robin", "HubSpot contact + task", "Slack + reply"], "stack": ["n8n Form", "Claude", "HubSpot API", "Slack", "Gmail"], "creds": ["Anthropic API key", "HubSpot private app token (contacts, tasks scopes)", "Slack", "Gmail"], "sheets": {}, "hubspot": "Create 3 contact properties in HubSpot (Settings, Properties, Contact): ai_fit_score (Number), ai_tier (Single line text), ai_summary (Multi line text). Find each rep's owner id in Settings, Users, or with GET /crm/v3/owners.", "edit": "Edit Sales settings: your_company, offer, icp, calendar_link, owners_json (name, email, hubspot_owner_id) and slack_channel.", "test": "Open the form URL and submit a real company website (for example a client of yours) with a work email you own.", "demo": "stl", "loom": ["Hook (0 to 10 sec): \"If a lead fills your demo form right now, how long until someone replies? For most companies it is hours. Mine replies in under a minute, and it is personal.\"", "Problem (10 to 20 sec): \"Slow replies lose deals, and reps waste time on students and spam.\"", "Live run (20 to 60 sec): Fill the form with a real company. Switch to n8n and show the execution light up node by node. Say: \"It reads their website, Claude scores them against my ideal customer, and picks the next rep fairly.\"", "Proof in the CRM (60 to 80 sec): Open HubSpot. Show the contact with ai_fit_score, ai_tier and the summary, and the CALL NOW task. Show the Slack ping with the seconds counter.", "The reply (80 to 95 sec): Open the inbox and read the first line of the personal reply out loud.", "Close (95 to 110 sec): \"Claude, n8n and HubSpot. The workflow is on my GitHub so you can import it in two minutes. I am Bugs, and I build revenue systems that do not sleep.\""]}, {"id": "02-closed-lost-win-back-hubspot", "title": "Closed Lost Win Back", "tag": "Pipeline recovery", "line": "Every Monday it rechecks lost deals for new signals and hands reps the ones worth reopening, with a draft ready.", "problem": "Closed lost deals are the cheapest pipeline a company has: they already know you. But nobody revisits them, so they rot in the CRM.", "why": "A deal lost on budget or timing six months ago may be winnable today, after new funding, a new leader or a new fiscal year. Reps never have time to check hundreds of old deals.", "helps": "Reps get a short list of lost deals where the reason for no has actually changed, with the angle and the email already written. Every deal is stamped so nothing is checked twice, and leadership sees the recovered pipeline value in Slack.", "does": ["Every Monday it searches HubSpot for deals lost 90 to 365 days ago", "It pulls the company, primary contact and recorded lost reason", "It reads 90 days of news about each company", "Claude judges whether the reason for no has changed and scores the revival from 0 to 100", "Each deal is stamped in HubSpot with status, score and date", "Deals scoring 60 or more get a HubSpot task for the owner and a Gmail draft", "Slack gets a weekly report with the pipeline value worth reopening"], "impact": ["Free pipeline", "from deals you already lost", "No new leads are bought. Value depends on your lost deal volume, and the weekly Slack report shows the real number."], "flow": ["Monday", "HubSpot lost deals", "Company + contact", "News signals", "Claude verdict", "Task + draft + Slack"], "stack": ["Schedule", "HubSpot API", "Google News RSS", "Claude", "Gmail", "Slack"], "creds": ["Anthropic API key", "HubSpot private app token (deals, companies, contacts, tasks scopes)", "Gmail", "Slack"], "sheets": {}, "hubspot": "Create 3 deal properties in HubSpot: win_back_status (Single line text), win_back_score (Number), win_back_checked_on (Date picker). Make sure lost deals have a closed lost reason filled in.", "edit": "Edit Win back settings: offer, currency, min_days, max_days and slack_channel.", "test": "Create two test deals in HubSpot, mark them Closed lost with a close date 4 to 6 months ago and a reason like \"No budget this year\", then press Test workflow.", "demo": "winback", "loom": ["Hook (0 to 10 sec): \"Every CRM has a graveyard of closed lost deals. I built a workflow that digs through it every Monday and finds the ones worth reopening.\"", "Problem (10 to 20 sec): \"A deal lost on budget six months ago might be winnable today, but nobody has time to check.\"", "Live run (20 to 60 sec): Show the test deals in HubSpot. Run the workflow in n8n and walk through it: lost deals, company and contact, news signals, Claude's verdict.", "Proof (60 to 85 sec): Open one deal in HubSpot. Show win_back_score, the new task with the reason to reach out now, and the Gmail draft.", "Report (85 to 100 sec): Show the Slack report with the pipeline value found this week.", "Close (100 to 110 sec): \"No new leads bought. Just smarter use of the pipeline you already paid for. It is on my GitHub. I am Bugs.\""]}]</script>
+<script type="application/json" id="prompts">{"stl": "You are a senior SDR at {{ $json.your_company }}. A lead just filled our demo form. Qualify them and write the first reply.\n\nWhat we sell: {{ $json.offer }}\nIdeal customer: {{ $json.icp }}\n\nLead:\nName: {{ $json['Full name'] }} | Role: {{ $json['Job title'] }} | Email: {{ $json['Work email'] }}\nCompany website: {{ $json['Company website'] }} | Team size they selected: {{ $json['Team size'] }}\nWhat they said: {{ $json['What are you trying to fix'] }}\n\nText from their website:\n{{ $json.website_text }}\n\nTiers: A = strong fit and real pain, book a call now. B = decent fit, worth a reply with a useful resource and a soft call offer. C = poor fit, student, competitor or spam.\nFree email domains (gmail, yahoo, hotmail, outlook) lower the score unless the website proves a real business.\n\nReturn ONLY valid JSON with keys:\nfit_score (0 to 100), tier (A, B or C), persona, industry, company_summary (one sentence),\npain (one sentence in their words), why_tier (two sentences citing evidence),\nreply_subject (under 8 words),\nreply_body (under 110 words, plain text, mentions one specific thing from their website or message, signed by {{ $json.owner_first_name }}; for tier A include the booking link {{ $json.calendar_link }} on its own line; for tier B offer the link softly; for tier C write a short polite note),\ncall_opener (one sentence the rep says when they call).", "winback": "You are a revenue strategist reviewing a lost deal to decide if it is worth reopening now.\n\nWhat we sell: {{ $json.offer }}\n\nDeal: {{ $json.dealname }} | value {{ $json.amount }} {{ $json.currency }} | lost {{ $json.days_since_lost }} days ago\nLost reason recorded by the rep: {{ $json.lost_reason }}\nCompany: {{ $json.company }} ({{ $json.domain }}), industry {{ $json.industry }}, employees {{ $json.employees }}\nContact: {{ $json.contact_first }} {{ $json.contact_last }}, {{ $json.contact_title }}\n\nNews about the company in the last 90 days:\n{{ $json.headlines }}\n\nThink: did the reason they said no change? Examples: budget reason plus new funding or a new fiscal year; timing reason plus enough time passed; champion left plus a new leader hired; competitor chosen plus news of problems.\nBe honest. If nothing changed, say wait.\n\nReturn ONLY valid JSON with keys:\nrevive_score (0 to 100), what_changed (one sentence citing the news or the time passed),\nangle (the reason to reach out now, one sentence),\nrecommended_action (email, call or wait),\nemail_subject (under 7 words), email_body (under 100 words, acknowledges the earlier conversation honestly, no guilt trips, ends with an easy yes or no question)."}</script>
+<script>
+{
+const R = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const D = JSON.parse(document.getElementById('data').textContent);
+const P = JSON.parse(document.getElementById('prompts').textContent);
+const esc = s => String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+const $id = id => document.getElementById(id);
+const fill = (t, v) => t.replace(/\{\{\s*([\s\S]*?)\s*\}\}/g, (m, e) => { const k = e.match(/\$json(?:\.([a-zA-Z_]+)|\['([^']+)'\])/); return k ? String(v[k[1] || k[2]] ?? '') : ''; });
+const parse = t => { const m = String(t).match(/\{[\s\S]*\}/); return JSON.parse(m ? m[0] : t); };
+
+/* stories */
+function story(p) {
+  return `<span class="tagline">${esc(p.tag)}</span><h3>${esc(p.title)}</h3><p>${esc(p.line)}</p>
+  <div class="flow">${p.flow.map((f, i) => `${i ? '<i></i>' : ''}<span style="--i:${i}">${esc(f)}</span>`).join('')}</div>
+  <h4>The problem</h4><p>${esc(p.problem)}</p><h4>Why it matters</h4><p>${esc(p.why)}</p><h4>How it helps</h4><p>${esc(p.helps)}</p>
+  <h4>What it does</h4><ol>${p.does.map(d => `<li>${esc(d)}</li>`).join('')}</ol>
+  <h4>Impact</h4><p><b style="color:var(--lime)">${esc(p.impact[0])} ${esc(p.impact[1])}.</b> ${esc(p.impact[2])}</p>`;
+}
+$id('s1').innerHTML = story(D[0]); $id('s2').innerHTML = story(D[1]);
+
+/* capabilities */
+let sample = null, downloads = null;
+(async () => {
+  try { sample = await window.claude?.use?.('sample') ?? null; } catch (e) {}
+  try { downloads = await window.claude?.use?.('downloads') ?? null; } catch (e) {}
+  if (!sample) ['run1', 'run2'].forEach(id => { $id(id).disabled = true; }), $id('st1').textContent = $id('st2').textContent = 'Live runs work when this page is opened in Claude. Here, download the PDF to see the full flow, or the JSON to run it in n8n.';
+})();
+
+function props(el, rows) { el.innerHTML = rows.map(([k, v]) => `<div>${esc(k)}</div><div class="fresh">${esc(v)}</div>`).join(''); }
+const tierCol = { A: 'var(--lime)', B: 'var(--ice)', C: 'var(--line)' };
+
+/* engine 1 */
+const owners = [{ name: 'Sara Khan', id: '12345678' }, { name: 'Omar Haddad', id: '23456789' }];
+let rr = -1, c1 = null;
+$id('run1').onclick = async () => {
+  const v = { your_company: 'Flowcraft AI', offer: 'Done for you AI workflow automation for operations and revenue teams, live in 4 weeks.',
+    icp: 'B2B companies with 50 to 1000 staff in the GCC, India or UK; buyers are COO, Head of Ops, RevOps or Sales leaders; pain is manual work, slow follow up or messy CRM data.',
+    calendar_link: 'https://cal.com/your-name/30min', 'Full name': $id('l_name').value, 'Job title': $id('l_title').value, 'Work email': $id('l_email').value,
+    'Company website': $id('l_site').value, 'Team size': '201 to 1000', 'What are you trying to fix': $id('l_need').value, website_text: $id('l_about').value };
+  rr = (rr + 1) % owners.length; const owner = owners[rr]; v.owner_first_name = owner.name.split(' ')[0];
+  $id('rn').textContent = v['Full name']; $id('rt').textContent = v['Job title']; $id('av').textContent = v['Full name'].split(' ').map(x => x[0]).join('').slice(0, 2).toUpperCase();
+  $id('tier').textContent = '?'; $id('tier').style.background = ''; $id('mail1').hidden = true;
+  if (c1) c1.abort(); const me = c1 = new AbortController();
+  const t0 = performance.now(); const tick = () => { if (me === c1 && !me.done) { $id('clk').textContent = ((performance.now() - t0) / 1000).toFixed(1) + 's'; requestAnimationFrame(tick); } }; tick();
+  $id('run1').disabled = true; $id('st1').textContent = 'Claude is qualifying…'; $id('raw1').textContent = '';
+  try {
+    const r = await sample(fill(P.stl, v), { signal: me.signal, modelTier: 'default', cache: true, onText: ({ text }) => { if (me === c1) $id('raw1').textContent = text; } });
+    if (me !== c1) return; me.done = true;
+    const j = parse(r.text), tier = ['A', 'B', 'C'].includes(j.tier) ? j.tier : 'B';
+    $id('tier').textContent = tier; $id('tier').style.background = tierCol[tier]; $id('tier').style.color = '#0b2219';
+    props($id('props1'), [['hs_lead_status', tier === 'C' ? 'UNQUALIFIED' : 'NEW'], ['hubspot_owner_id', `${owner.id} (${owner.name}, round robin)`], ['ai_fit_score', `${j.fit_score}/100`], ['ai_tier', tier], ['persona', j.persona || ''], ['ai_summary', `${j.company_summary || ''} Pain: ${j.pain || ''}`], ['why', j.why_tier || ''],
+      ['task', tier === 'A' ? 'CALL NOW, due in 15 min, HIGH' : tier === 'B' ? 'Follow up tomorrow, MEDIUM' : 'Logged only, LOW'], ['call_opener', j.call_opener || '']]);
+    const mail = $id('mail1'); mail.hidden = tier === 'C'; mail.innerHTML = `<b>To ${esc(v['Work email'])} · ${esc(j.reply_subject || '')}</b>${esc(j.reply_body || '')}`;
+    $id('raw1').textContent = '';
+    $id('st1').textContent = `Done. Form to CRM and reply in ${$id('clk').textContent}.`;
+  } catch (e) { if (me !== c1) return; me.done = true; $id('st1').textContent = e?.code === 'rate_limited' ? 'Busy, try again in a minute.' : 'That run did not finish. Try again.'; }
+  finally { if (me === c1) $id('run1').disabled = false; }
+};
+
+/* engine 2 */
+const deals = [
+  { dealname: 'Gulf Cold Chain: ops automation', amount: 42000, currency: 'USD', days_since_lost: 160, lost_reason: 'No budget this year, revisit next fiscal year', company: 'Gulf Cold Chain', domain: 'gulfcoldchain.example', industry: 'Logistics', employees: 340, contact_first: 'Priya', contact_last: 'Shah', contact_title: 'Head of Operations',
+    headlines: '- Gulf Cold Chain wins 5 year supermarket contract (Gulf Business, 3 weeks ago)\n- Gulf Cold Chain opens sixth warehouse in Sohar (Zawya, 2 months ago)' },
+  { dealname: 'Northwind Retail: CRM cleanup', amount: 18000, currency: 'USD', days_since_lost: 210, lost_reason: 'Champion left the company', company: 'Northwind Retail', domain: 'northwind.example', industry: 'Retail', employees: 900, contact_first: 'Omar', contact_last: 'Aziz', contact_title: 'VP Sales',
+    headlines: '- Northwind Retail appoints new Chief Revenue Officer from Careem (Arabian Business, 1 month ago)' },
+  { dealname: 'Desert Bakery: pilot', amount: 2000, currency: 'USD', days_since_lost: 120, lost_reason: 'Too small for now, 8 staff', company: 'Desert Bakery', domain: '', industry: 'Food', employees: 8, contact_first: 'Lina', contact_last: 'Haddad', contact_title: 'Owner', headlines: 'No news found.' }];
+let sel = 0, c2 = null;
+function drawDeals() {
+  $id('deals').innerHTML = deals.map((d, i) => `<button class="deal" aria-pressed="${i === sel}" data-i="${i}"><b>${esc(d.dealname)}</b><span>${esc(d.currency)} ${d.amount.toLocaleString()}</span><small>Lost ${d.days_since_lost} days ago · ${esc(d.lost_reason)}</small></button>`).join('');
+  const d = deals[sel]; $id('w_news').value = d.headlines; $id('dn').textContent = d.dealname; $id('dm').textContent = `${d.contact_first} ${d.contact_last}, ${d.contact_title}`;
+  $id('vs').textContent = '?'; $id('vs').style.background = ''; $id('vm').style.width = '0';
+  props($id('props2'), [['win_back_status', 'not checked'], ['win_back_score', ''], ['what_changed', ''], ['angle', '']]); $id('mail2').hidden = true;
+}
+$id('deals').addEventListener('click', e => { const b = e.target.closest('.deal'); if (b) { sel = +b.dataset.i; drawDeals(); } });
+drawDeals();
+$id('run2').onclick = async () => {
+  const d = { ...deals[sel], headlines: $id('w_news').value, offer: 'Done for you AI workflow automation for operations and revenue teams, live in 4 weeks.' };
+  if (c2) c2.abort(); const me = c2 = new AbortController();
+  $id('run2').disabled = true; $id('st2').textContent = 'Claude is judging the deal…'; $id('raw2').textContent = '';
+  try {
+    const r = await sample(fill(P.winback, d), { signal: me.signal, modelTier: 'default', cache: true, onText: ({ text }) => { if (me === c2) $id('raw2').textContent = text; } });
+    if (me !== c2) return;
+    const j = parse(r.text), sc = +j.revive_score || 0, go = sc >= 60;
+    $id('vs').textContent = go ? 'GO' : 'WAIT'; $id('vs').style.background = go ? 'var(--lime)' : 'var(--line)'; $id('vs').style.color = '#0b2219'; $id('vs').style.width = 'auto'; $id('vs').style.padding = '0 10px';
+    $id('vm').style.width = sc + '%';
+    props($id('props2'), [['win_back_status', go ? 'revive' : 'wait'], ['win_back_score', sc], ['win_back_checked_on', new Date().toLocaleDateString('en-CA')], ['what_changed', j.what_changed || ''], ['angle', j.angle || ''], ['next', go ? `HubSpot task for the owner, draft in Gmail (${j.recommended_action || 'email'})` : 'Stamped, checked again in a later cycle']]);
+    const m = $id('mail2'); m.hidden = !go; m.innerHTML = `<b>Draft to ${esc(d.contact_first)} · ${esc(j.email_subject || '')}</b>${esc(j.email_body || '')}`;
+    $id('raw2').textContent = ''; $id('st2').textContent = 'Done. This is exactly what gets written back to HubSpot.';
+  } catch (e) { if (me !== c2) return; $id('st2').textContent = e?.code === 'rate_limited' ? 'Busy, try again in a minute.' : 'That run did not finish. Try again.'; }
+  finally { if (me === c2) $id('run2').disabled = false; }
+};
+
+
+/* one save helper: the Claude downloads capability inside Claude, a normal link everywhere else (GitHub Pages) */
+async function saveFile(path, name, st) {
+  try {
+    if (downloads) { const blob = await (await fetch(path)).blob(); await downloads.save({ filename: name, data: blob }); if (st) st.textContent = 'Saved ' + name + '.'; return; }
+    const a = document.createElement('a'); a.href = path; a.download = name; document.body.appendChild(a); a.click(); a.remove(); if (st) st.textContent = 'Downloading ' + name + '.';
+  } catch (e) { if (st) st.textContent = e?.code === 'declined' ? 'Download cancelled.' : 'Could not save here. The same file is on GitHub.'; }
+}
+
+document.querySelectorAll('[data-dl]').forEach(b => b.onclick = () => saveFile(`workflows/${b.dataset.dl}.json`, b.dataset.dl + '.json', $id('dlst')));
+document.querySelectorAll('[data-pdf]').forEach(b => b.onclick = () => saveFile(`case-studies/${b.dataset.pdf}.pdf`, `Bhagyshree Dangle ${b.dataset.t}.pdf`, $id('dlst')));
+$id('pack2').onclick = e => { e.preventDefault(); saveFile('case-studies/gtm-revenue-engine-portfolio-pack.pdf', 'Bhagyshree Dangle GTM Portfolio.pdf', null); };
+$id('pack').onclick = () => saveFile('case-studies/gtm-revenue-engine-portfolio-pack.pdf', 'Bhagyshree Dangle GTM Portfolio.pdf', $id('packst'));
+
+/* the particle pipeline */
+const cv = $id('field'), g = cv.getContext('2d'), stage = cv.closest('.stage');
+let W = 0, H = 0, pts = [], drops = [], wonN = 0, mx = -1e4, my = -1e4;
+function sampleText(txt, box) {
+  const o = document.createElement('canvas'); o.width = box.w; o.height = box.h; const c = o.getContext('2d');
+  let fs = box.h * .9; c.font = `800 ${fs}px Archivo, sans-serif`; while (c.measureText(txt).width > box.w * .96 && fs > 20) { fs -= 4; c.font = `800 ${fs}px Archivo, sans-serif`; }
+  c.fillStyle = '#fff'; c.textBaseline = 'middle'; c.fillText(txt, (box.w - c.measureText(txt).width) / 2, box.h / 2);
+  const d = c.getImageData(0, 0, box.w, box.h).data, out = [], step = W < 600 ? 5 : 6;
+  for (let y = 0; y < box.h; y += step) for (let x = 0; x < box.w; x += step) if (d[(y * box.w + x) * 4 + 3] > 128) out.push([box.x + x, box.y + y]);
+  return out;
+}
+function funnelPts(n, f) {
+  const out = [];
+  for (let i = 0; i < n; i++) {
+    const t = Math.pow(Math.random(), .8), y = f.top + t * (f.bot - f.top), half = f.wTop / 2 * (1 - t) + f.wBot / 2 * t;
+    const edge = Math.random() < .55, x = f.cx + (edge ? (Math.random() < .5 ? -1 : 1) * half * (.92 + Math.random() * .08) : (Math.random() * 2 - 1) * half * .85);
+    out.push([x, y]);
+  }
+  return out;
+}
+let F = null;
+function build() {
+  const r = cv.getBoundingClientRect(), dpr = Math.min(2, devicePixelRatio || 1); W = r.width; H = r.height;
+  cv.width = W * dpr; cv.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const narrow = W < 760;
+  const tb = narrow ? { x: 16, y: H * .1, w: Math.round(W - 32), h: Math.round(H * .2) } : { x: Math.round(W * .42), y: Math.round(H * .14), w: Math.round(W * .54), h: Math.round(H * .34) };
+  const A = sampleText('Bugs.', tb);
+  F = narrow ? { cx: W / 2, top: H * .1, bot: H * .34, wTop: W * .8, wBot: W * .12 } : { cx: W * .72, top: H * .2, bot: H * .74, wTop: W * .4, wBot: W * .06 };
+  const B = funnelPts(A.length, F);
+  pts = A.map((a, i) => ({ a, b: B[i], x: Math.random() * W, y: Math.random() * H, vx: 0, vy: 0, c: Math.random() < .12 ? 'h' : 'l' }));
+  $id('sig').textContent = pts.length.toLocaleString();
+}
+function prog() { const r = stage.getBoundingClientRect(); return Math.min(1, Math.max(0, -r.top / (r.height - innerHeight || 1))); }
+const ease = t => t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+function step(now) {
+  const p = ease(Math.min(1, prog() * 1.6)), col = getComputedStyle(document.body);
+  g.clearRect(0, 0, W, H);
+  for (const q of pts) {
+    const tx = q.a[0] + (q.b[0] - q.a[0]) * p + Math.sin(now / 900 + q.a[1]) * 1.4, ty = q.a[1] + (q.b[1] - q.a[1]) * p + Math.cos(now / 800 + q.a[0]) * 1.4;
+    q.vx += (tx - q.x) * .06; q.vy += (ty - q.y) * .06;
+    const dx = q.x - mx, dy = q.y - my, d2 = dx * dx + dy * dy;
+    if (d2 < 9000) { const f = (9000 - d2) / 9000 * 3.2; q.vx += dx / Math.sqrt(d2 + 1) * f; q.vy += dy / Math.sqrt(d2 + 1) * f; }
+    q.vx *= .78; q.vy *= .78; q.x += q.vx; q.y += q.vy;
+    g.fillStyle = q.c === 'h' ? '#ff8a4c' : '#c8f169'; g.globalAlpha = .85; g.fillRect(q.x, q.y, 2.4, 2.4);
+  }
+  g.globalAlpha = 1;
+  if (p > .85 && Math.random() < .08) drops.push({ x: F.cx + (Math.random() * 2 - 1) * F.wTop * .3, y: F.top - 10, v: 1.5, hot: Math.random() < .3 });
+  for (const d of drops) {
+    d.v += .08; d.y += d.v; const t = (d.y - F.top) / (F.bot - F.top);
+    if (t > 0 && t < 1) { const half = F.wTop / 2 * (1 - t) + F.wBot / 2 * t; d.x += (F.cx - d.x) * .05; d.x = Math.max(F.cx - half * .8, Math.min(F.cx + half * .8, d.x)); }
+    if (!d.done && d.y > F.bot) { d.done = true; wonN++; $id('won').textContent = wonN; }
+    g.fillStyle = d.y > F.bot ? '#c8f169' : d.hot ? '#ff8a4c' : '#9fe0ff'; g.shadowColor = g.fillStyle; g.shadowBlur = 12;
+    g.beginPath(); g.arc(d.x, d.y, d.y > F.bot ? 6 : 4.5, 0, 7); g.fill(); g.shadowBlur = 0;
+  }
+  drops = drops.filter(d => d.y < H + 20);
+  requestAnimationFrame(step);
+}
+const fieldRO = new ResizeObserver(() => build()); fieldRO.observe(cv);
+cv.addEventListener('pointermove', e => { const r = cv.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; });
+cv.addEventListener('pointerleave', () => { mx = my = -1e4; });
+document.fonts?.ready?.then(() => build());
+if (R) { build(); const p0 = pts; g.fillStyle = '#c8f169'; p0.forEach(q => g.fillRect(q.a[0], q.a[1], 2.4, 2.4)); }
+else requestAnimationFrame(step);
+}
+</script>
+</body>
+</html>
